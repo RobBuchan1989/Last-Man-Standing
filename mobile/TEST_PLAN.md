@@ -552,3 +552,23 @@ Run only against an isolated staging backend and a dedicated test league.
 - [ ] EAS project linking and installable Android/iOS builds remain outstanding. Expo/EAS account access is required; iOS physical-device signing also requires Apple Developer access.
 - [ ] Branch protection remains disabled (`protected: false`). The connected GitHub integration cannot read the branch-protection endpoint (403); repository administrator access is needed to enable required reviews/status checks.
 - [x] No production deployment, production database, production configuration, or existing live league was accessed or modified. Staging database checks were read-only; no staging game data was created or changed.
+
+
+## Staging checkpoint — 1 December 2026
+
+- [x] Confirmed `mobile-app-foundation` still points to `cd5b0c26dc3eab0f5540ed1507022803b2bd0ef7`; comparison with baseline `077e7b8e688ac914b6bfa8f625e8e5b15515ff6a` is 42 commits ahead and 0 behind.
+- [x] Verified GitHub Actions run [46251802291](https://github.com/RobBuchan1989/Last-Man-Standing/actions/runs/46251802291) completed all three jobs successfully on that commit: Expo typecheck/config, mobile Edge Function Deno typecheck, and fixture-sync Deno typecheck/tests.
+- [x] Read the completed CI logs: 10 mobile regression tests passed (7 pick-flow + 3 session-storage), 9 fixture-normalisation tests passed, TypeScript and Expo configuration checks passed, Android bundle exported (575 modules), and iOS bundle exported (577 modules). These are unit/regression tests and JS bundle exports, not physical-device end-to-end tests or installable APK/IPA builds.
+- [x] Re-fetched the current pick/session helper and test files from GitHub and ran both test files in an isolated scratch directory with Node v22.16.0: 10 passed, 0 failed.
+- [x] Re-ran `check-build-config.mjs` against the current branch `app.json` and `eas.json`: passed. Development/preview profiles explicitly target staging; Android preview is configured as an APK; iOS preview targets physical devices; no backend secrets are configured in EAS profile environment variables.
+- [x] Confirmed `mobile/native/app.json` still has no `extra.eas.projectId`; no EAS project linking or native build has been completed.
+- [x] Rechecked isolated Supabase project `tdtwbuoakjsbkjaljmla`: status `ACTIVE_HEALTHY`; `mobile-league` active v14; `sync-fixtures` active v5.
+- [x] Read-only row counts remain zero for competitions, entries, fixtures, picks, season winners, admin users, player recovery codes, player recovery attempts, and mobile API rate limits.
+- [x] Verified all nine core public tables have RLS enabled, zero policies, and no direct SELECT privilege for `anon` or `authenticated`.
+- [x] Verified index `season_winners_winner_entry_id_idx` exists. Supabase migration history includes `20261129102011`; the advisor reports the index as unused because the staging winner table is empty.
+- [x] Verified the staging cron `lms-staging-fixture-sync` is active at `17 * * * *`; 24 runs in the last 24 hours show scheduler status `succeeded`, latest 1 December 10:17 UTC. However, `net._http_response` has zero rows in the last 24 hours and Vault contains zero secret names. Cron SQL skips the HTTP request when `lms_fixture_sync_secret` is absent; these are no-op scheduler runs, not imports.
+- [x] Supabase issue checks are complete: nine informational RLS-enabled/no-policy findings, one informational unused-index notice, and no health findings.
+- [ ] Real fixture import and provider-result-driven progression remain blocked until a staging-authorised `FOOTBALL_DATA_API_TOKEN`, `LMS_FIXTURE_SYNC_SECRET`, matching Vault secret `lms_fixture_sync_secret`, and required staging server-side Supabase credentials are configured/verified. Do not share or commit secret values.
+- [ ] EAS project linking and installable Android/iOS builds remain outstanding. Need the existing Expo project ID or approval to create/link a project, Expo/EAS access, Apple Developer signing access for iOS, and physical devices for acceptance testing.
+- [ ] Branch protection remains unverified in this checkpoint; repository administrator access is needed to enforce required reviews/status checks.
+- [x] No production deployment, production database, production configuration, or existing live league was accessed or modified. All staging database checks in this checkpoint were read-only; no staging game data was created or changed.
